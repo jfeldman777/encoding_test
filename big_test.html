@@ -1,0 +1,507 @@
+<!DOCTYPE html><html><head><meta charset='UTF-8'>
+<title>Большой тест кодировок (50 вопросов)</title>
+<style>
+body{font-family:sans-serif;max-width:900px;margin:auto;padding:20px;line-height:1.4;}
+.q{margin-bottom:20px;padding:12px;border:1px solid #ccc;border-radius:8px;}
+h1{margin-bottom:10px;}
+.desc{color:#555;margin-bottom:20px;}
+button{padding:10px 20px;font-size:16px;margin-top:10px;cursor:pointer;}
+.result{margin-top:20px;padding:12px;border-radius:8px;background:#f5f5f5;}
+table{border-collapse:collapse;margin-top:10px;}
+th,td{border:1px solid #ccc;padding:4px 8px;text-align:left;}
+.small{font-size:0.9em;color:#555;}
+</style>
+<script>
+const MODE = 'big';
+const line1Labels = ["слух", "зрение", "тактильность", "обоняние", "вкус", "общее чувство"];
+const line2Labels = ["текст", "картинка", "схема", "таблица", "график", "образ"];
+const line3Labels = ["смысл", "образ", "сценарий", "метафора", "эвристика", "видение"];
+const totalQ = 50;
+
+function computeResults(){
+  const form = document.getElementById('testForm');
+  const answers = {};
+  for(let i=1;i<=totalQ;i++){
+    const name = 'q'+i;
+    const checked = form.querySelector('input[name="'+name+'"]:checked');
+    if(!checked){
+      alert("Пожалуйста, ответьте на все вопросы. Не отвечен вопрос № "+i);
+      return;
+    }
+    const idx = parseInt(checked.value); // 0..5
+    answers[i] = idx;
+  }
+  // scores
+  let s1 = [0,0,0,0,0,0];
+  let s2 = [0,0,0,0,0,0];
+  let s3 = [0,0,0,0,0,0];
+  for(let i=1;i<=totalQ;i++){
+    const idx = answers[i];
+    if(i>=1 && i<=6 && MODE==='small'){ // small test: Q1-6 line1
+      s1[idx]++;
+    } else if(i>=7 && i<=12 && MODE==='small'){ // line2
+      s2[idx]++;
+    } else if(i>=13 && i<=15 && MODE==='small'){ // line3
+      s3[idx]++;
+    } else if(MODE==='big'){
+      if(i>=1 && i<=18){ s1[idx]++; }
+      else if(i>=19 && i<=36){ s2[idx]++; }
+      else if(i>=37 && i<=50){ s3[idx]++; }
+    }
+  }
+  const resDiv = document.getElementById('results');
+  resDiv.innerHTML = '';
+  if(MODE==='small'){
+    function topTwo(arr, labels){
+      let pairs = arr.map((v,i)=>({i,v}));
+      pairs.sort((a,b)=>b.v-a.v);
+      let t1 = pairs[0];
+      let t2 = pairs[1];
+      return {
+        text1: labels[t1.i] + " ("+t1.v+" балл(ов))",
+        text2: labels[t2.i] + " ("+t2.v+" балл(ов))"
+      };
+    }
+    let t1 = topTwo(s1, line1Labels);
+    let t2 = topTwo(s2, line2Labels);
+    let t3 = topTwo(s3, line3Labels);
+    let html = "<div class='result'><h2>Результаты малого теста</h2>";
+    html += "<p><b>Линия 1 (органы чувств).</b><br> Любимая: "+t1.text1+"<br> Вторая любимая: "+t1.text2+"</p>";
+    html += "<p><b>Линия 2 (внутренние формы).</b><br> Любимая: "+t2.text1+"<br> Вторая любимая: "+t2.text2+"</p>";
+    html += "<p><b>Линия 3 (культурные блоки).</b><br> Любимая: "+t3.text1+"<br> Вторая любимая: "+t3.text2+"</p>";
+    html += "<p class='small'>Это черновой вариант интерпретации. Для точной карты личности нужен большой тест.</p>";
+    html += "</div>";
+    resDiv.innerHTML = html;
+  } else {
+    function tableFor(arr, labels, title, total){
+      let rows = "<h3>"+title+"</h3><table><tr><th>Кодировка</th><th>Баллы</th><th>%</th></tr>";
+      for(let i=0;i<6;i++){
+        let val = arr[i];
+        let pct = total>0 ? Math.round(val*1000/total)/10 : 0;
+        rows += "<tr><td>"+labels[i]+"</td><td>"+val+"</td><td>"+pct+"%</td></tr>";
+      }
+      rows += "</table>";
+      return rows;
+    }
+    let total1 = 18;
+    let total2 = 18;
+    let total3 = 14;
+    let html = "<div class='result'><h2>Результаты большого теста</h2>";
+    html += tableFor(s1, line1Labels, "Линия 1 — органы чувств", total1);
+    html += tableFor(s2, line2Labels, "Линия 2 — внутренние формы (память)", total2);
+    html += tableFor(s3, line3Labels, "Линия 3 — культурные блоки", total3);
+    html += "<p class='small'>Проценты рассчитаны по числу вопросов каждой линии: 18, 18 и 14.</p>";
+    html += "</div>";
+    resDiv.innerHTML = html;
+  }
+}
+
+</script>
+</head><body>
+<h1>Большой тест кодировок (50 вопросов)</h1>
+<p class='desc'>Это расширенный тест из 50 вопросов. В каждом вопросе выберите один вариант ответа. В конце вы получите процентное распределение по всем 18 кодировкам.</p>
+<form id='testForm'>
+<div class='q'><b>1. Вы вошли в новый офис. Что бросается в глаза первым?</b><br>
+<label><input type='radio' name='q1' value='0'> звук</label><br>
+<label><input type='radio' name='q1' value='1'> свет / цвета</label><br>
+<label><input type='radio' name='q1' value='2'> запах</label><br>
+<label><input type='radio' name='q1' value='3'> ощущение рукой (температура/фактура)</label><br>
+<label><input type='radio' name='q1' value='4'> вкус</label><br>
+<label><input type='radio' name='q1' value='5'> общее впечатление</label><br>
+</div>
+<div class='q'><b>2. Как вы понимаете, что компьютер начал «тормозить»?</b><br>
+<label><input type='radio' name='q2' value='0'> слышу изменение звука</label><br>
+<label><input type='radio' name='q2' value='1'> вижу изменения на экране</label><br>
+<label><input type='radio' name='q2' value='2'> ощущаю рукой вибрацию/тепло</label><br>
+<label><input type='radio' name='q2' value='3'> чувствую запах (нагрев, пыль)</label><br>
+<label><input type='radio' name='q2' value='4'> вкус (если это еда/напиток рядом)</label><br>
+<label><input type='radio' name='q2' value='5'> интуитивно</label><br>
+</div>
+<div class='q'><b>3. В неизвестном городе вы ориентируетесь прежде всего по…</b><br>
+<label><input type='radio' name='q3' value='0'> звукам</label><br>
+<label><input type='radio' name='q3' value='1'> визуальным ориентирам</label><br>
+<label><input type='radio' name='q3' value='2'> ощущениям движения тела</label><br>
+<label><input type='radio' name='q3' value='3'> запахам улицы</label><br>
+<label><input type='radio' name='q3' value='4'> вкусу еды/напитков</label><br>
+<label><input type='radio' name='q3' value='5'> общей атмосфере</label><br>
+</div>
+<div class='q'><b>4. При знакомстве с человеком вы первым замечаете…</b><br>
+<label><input type='radio' name='q4' value='0'> голос</label><br>
+<label><input type='radio' name='q4' value='1'> лицо</label><br>
+<label><input type='radio' name='q4' value='2'> рукопожатие</label><br>
+<label><input type='radio' name='q4' value='3'> запах</label><br>
+<label><input type='radio' name='q4' value='4'> вкус напитка/еды, если вместе</label><br>
+<label><input type='radio' name='q4' value='5'> энергию общения</label><br>
+</div>
+<div class='q'><b>5. В ресторане вы быстрее всего отмечаете…</b><br>
+<label><input type='radio' name='q5' value='0'> шум</label><br>
+<label><input type='radio' name='q5' value='1'> интерьер</label><br>
+<label><input type='radio' name='q5' value='2'> удобство стула/стола (тактильно)</label><br>
+<label><input type='radio' name='q5' value='3'> запахи</label><br>
+<label><input type='radio' name='q5' value='4'> вкус еды</label><br>
+<label><input type='radio' name='q5' value='5'> атмосферу в целом</label><br>
+</div>
+<div class='q'><b>6. Выбирая одежду, вы решаете по…</b><br>
+<label><input type='radio' name='q6' value='0'> звуку ткани</label><br>
+<label><input type='radio' name='q6' value='1'> внешнему виду</label><br>
+<label><input type='radio' name='q6' value='2'> ощущению рукой</label><br>
+<label><input type='radio' name='q6' value='3'> запаху</label><br>
+<label><input type='radio' name='q6' value='4'> вкусу (если это еда/напиток)</label><br>
+<label><input type='radio' name='q6' value='5'> интуиции</label><br>
+</div>
+<div class='q'><b>7. При выборе фрукта/овоща вы ориентируетесь на…</b><br>
+<label><input type='radio' name='q7' value='0'> звук при лёгком постукивании</label><br>
+<label><input type='radio' name='q7' value='1'> цвет/вид</label><br>
+<label><input type='radio' name='q7' value='2'> плотность/тактильность</label><br>
+<label><input type='radio' name='q7' value='3'> запах</label><br>
+<label><input type='radio' name='q7' value='4'> вкус (если пробуете)</label><br>
+<label><input type='radio' name='q7' value='5'> общее ощущение</label><br>
+</div>
+<div class='q'><b>8. Когда вы заходите в транспорт, что ощущаете первым?</b><br>
+<label><input type='radio' name='q8' value='0'> шум</label><br>
+<label><input type='radio' name='q8' value='1'> визуальный беспорядок/порядок</label><br>
+<label><input type='radio' name='q8' value='2'> вибрацию пола</label><br>
+<label><input type='radio' name='q8' value='3'> запах салона</label><br>
+<label><input type='radio' name='q8' value='4'> вкус напитка/еды</label><br>
+<label><input type='radio' name='q8' value='5'> атмосферу</label><br>
+</div>
+<div class='q'><b>9. Что раздражает сильнее всего?</b><br>
+<label><input type='radio' name='q9' value='0'> шум</label><br>
+<label><input type='radio' name='q9' value='1'> яркое освещение</label><br>
+<label><input type='radio' name='q9' value='2'> неприятные тактильные ощущения</label><br>
+<label><input type='radio' name='q9' value='3'> запах</label><br>
+<label><input type='radio' name='q9' value='4'> вкус</label><br>
+<label><input type='radio' name='q9' value='5'> общая энергетика</label><br>
+</div>
+<div class='q'><b>10. Выбирая рабочее место, что для вас критично?</b><br>
+<label><input type='radio' name='q10' value='0'> акустика (тихо/громко)</label><br>
+<label><input type='radio' name='q10' value='1'> освещение</label><br>
+<label><input type='radio' name='q10' value='2'> удобство стула/стола</label><br>
+<label><input type='radio' name='q10' value='3'> запахи</label><br>
+<label><input type='radio' name='q10' value='4'> вкус напитков на кухне</label><br>
+<label><input type='radio' name='q10' value='5'> атмосфера</label><br>
+</div>
+<div class='q'><b>11. Как вы понимаете, что устали?</b><br>
+<label><input type='radio' name='q11' value='0'> звуки начинают раздражать</label><br>
+<label><input type='radio' name='q11' value='1'> зрение теряет чёткость</label><br>
+<label><input type='radio' name='q11' value='2'> тело тяжелеет</label><br>
+<label><input type='radio' name='q11' value='3'> запахи ощущаются сильнее</label><br>
+<label><input type='radio' name='q11' value='4'> вкус меняется</label><br>
+<label><input type='radio' name='q11' value='5'> общее состояние падает</label><br>
+</div>
+<div class='q'><b>12. В отпуске вам важнее…</b><br>
+<label><input type='radio' name='q12' value='0'> слушать звуки</label><br>
+<label><input type='radio' name='q12' value='1'> смотреть виды</label><br>
+<label><input type='radio' name='q12' value='2'> трогать/ощущать</label><br>
+<label><input type='radio' name='q12' value='3'> нюхать ароматы</label><br>
+<label><input type='radio' name='q12' value='4'> пробовать вкусы</label><br>
+<label><input type='radio' name='q12' value='5'> чувствовать атмосферу</label><br>
+</div>
+<div class='q'><b>13. На улице ваше внимание ловит…</b><br>
+<label><input type='radio' name='q13' value='0'> звук машин</label><br>
+<label><input type='radio' name='q13' value='1'> визуальную динамику</label><br>
+<label><input type='radio' name='q13' value='2'> контакт ног с поверхностью</label><br>
+<label><input type='radio' name='q13' value='3'> запах воздуха</label><br>
+<label><input type='radio' name='q13' value='4'> вкус напитка</label><br>
+<label><input type='radio' name='q13' value='5'> энергетику пространства</label><br>
+</div>
+<div class='q'><b>14. Что вам нужнее при готовке?</b><br>
+<label><input type='radio' name='q14' value='0'> звук жарки</label><br>
+<label><input type='radio' name='q14' value='1'> внешний вид блюда</label><br>
+<label><input type='radio' name='q14' value='2'> тактильность продуктов</label><br>
+<label><input type='radio' name='q14' value='3'> запах готовки</label><br>
+<label><input type='radio' name='q14' value='4'> вкус</label><br>
+<label><input type='radio' name='q14' value='5'> общее ощущение</label><br>
+</div>
+<div class='q'><b>15. При входе в магазин вы замечаете…</b><br>
+<label><input type='radio' name='q15' value='0'> шум</label><br>
+<label><input type='radio' name='q15' value='1'> цветовую гамму</label><br>
+<label><input type='radio' name='q15' value='2'> температуру/тактильность воздуха</label><br>
+<label><input type='radio' name='q15' value='3'> запахи</label><br>
+<label><input type='radio' name='q15' value='4'> вкус продуктов</label><br>
+<label><input type='radio' name='q15' value='5'> общую атмосферу</label><br>
+</div>
+<div class='q'><b>16. Когда просыпаетесь утром, первым ощущаете…</b><br>
+<label><input type='radio' name='q16' value='0'> звуки</label><br>
+<label><input type='radio' name='q16' value='1'> свет</label><br>
+<label><input type='radio' name='q16' value='2'> тактильность одеяла</label><br>
+<label><input type='radio' name='q16' value='3'> запах комнаты</label><br>
+<label><input type='radio' name='q16' value='4'> вкус во рту</label><br>
+<label><input type='radio' name='q16' value='5'> общее состояние</label><br>
+</div>
+<div class='q'><b>17. При общении онлайн вам важнее…</b><br>
+<label><input type='radio' name='q17' value='0'> голос</label><br>
+<label><input type='radio' name='q17' value='1'> лицо (видео)</label><br>
+<label><input type='radio' name='q17' value='2'> жесты</label><br>
+<label><input type='radio' name='q17' value='3'> запах (нет)</label><br>
+<label><input type='radio' name='q17' value='4'> вкус (нет)</label><br>
+<label><input type='radio' name='q17' value='5'> энергетика голоса</label><br>
+</div>
+<div class='q'><b>18. Что определяет качество кафе?</b><br>
+<label><input type='radio' name='q18' value='0'> звук</label><br>
+<label><input type='radio' name='q18' value='1'> картинка</label><br>
+<label><input type='radio' name='q18' value='2'> удобство мебели</label><br>
+<label><input type='radio' name='q18' value='3'> запах</label><br>
+<label><input type='radio' name='q18' value='4'> вкус</label><br>
+<label><input type='radio' name='q18' value='5'> энергия места</label><br>
+</div>
+<div class='q'><b>19. Что вы запоминаете лучше всего?</b><br>
+<label><input type='radio' name='q19' value='0'> текст</label><br>
+<label><input type='radio' name='q19' value='1'> картинку</label><br>
+<label><input type='radio' name='q19' value='2'> схему</label><br>
+<label><input type='radio' name='q19' value='3'> таблицу</label><br>
+<label><input type='radio' name='q19' value='4'> график</label><br>
+<label><input type='radio' name='q19' value='5'> художественный образ</label><br>
+</div>
+<div class='q'><b>20. Как вы понимаете новую тему?</b><br>
+<label><input type='radio' name='q20' value='0'> читаю текст</label><br>
+<label><input type='radio' name='q20' value='1'> смотрю картинку</label><br>
+<label><input type='radio' name='q20' value='2'> рисую схему</label><br>
+<label><input type='radio' name='q20' value='3'> делаю таблицу</label><br>
+<label><input type='radio' name='q20' value='4'> строю график</label><br>
+<label><input type='radio' name='q20' value='5'> создаю образ</label><br>
+</div>
+<div class='q'><b>21. Готовясь к экзамену, вы…</b><br>
+<label><input type='radio' name='q21' value='0'> делаю конспект</label><br>
+<label><input type='radio' name='q21' value='1'> смотрю картинки</label><br>
+<label><input type='radio' name='q21' value='2'> рисую схемы</label><br>
+<label><input type='radio' name='q21' value='3'> делаю таблицы</label><br>
+<label><input type='radio' name='q21' value='4'> строю графики</label><br>
+<label><input type='radio' name='q21' value='5'> ищу образы</label><br>
+</div>
+<div class='q'><b>22. Как вы объясняете идею другу?</b><br>
+<label><input type='radio' name='q22' value='0'> словами</label><br>
+<label><input type='radio' name='q22' value='1'> рисунком</label><br>
+<label><input type='radio' name='q22' value='2'> схемой</label><br>
+<label><input type='radio' name='q22' value='3'> таблицей</label><br>
+<label><input type='radio' name='q22' value='4'> графиком</label><br>
+<label><input type='radio' name='q22' value='5'> метафорой</label><br>
+</div>
+<div class='q'><b>23. Как вы пересказываете фильм?</b><br>
+<label><input type='radio' name='q23' value='0'> словами</label><br>
+<label><input type='radio' name='q23' value='1'> через кадры</label><br>
+<label><input type='radio' name='q23' value='2'> структурируя сюжет</label><br>
+<label><input type='radio' name='q23' value='3'> через таблицу персонажей</label><br>
+<label><input type='radio' name='q23' value='4'> через график напряжения</label><br>
+<label><input type='radio' name='q23' value='5'> через образы</label><br>
+</div>
+<div class='q'><b>24. Что вы быстрее поймёте?</b><br>
+<label><input type='radio' name='q24' value='0'> текст</label><br>
+<label><input type='radio' name='q24' value='1'> картинку</label><br>
+<label><input type='radio' name='q24' value='2'> схему</label><br>
+<label><input type='radio' name='q24' value='3'> таблицу</label><br>
+<label><input type='radio' name='q24' value='4'> диаграмму</label><br>
+<label><input type='radio' name='q24' value='5'> образ</label><br>
+</div>
+<div class='q'><b>25. Что вы делаете при планировании?</b><br>
+<label><input type='radio' name='q25' value='0'> пишу текстовый список</label><br>
+<label><input type='radio' name='q25' value='1'> представляю картинки</label><br>
+<label><input type='radio' name='q25' value='2'> рисую схему</label><br>
+<label><input type='radio' name='q25' value='3'> делаю таблицу</label><br>
+<label><input type='radio' name='q25' value='4'> строю график</label><br>
+<label><input type='radio' name='q25' value='5'> создаю образ результата</label><br>
+</div>
+<div class='q'><b>26. Как вы лучше изучаете язык?</b><br>
+<label><input type='radio' name='q26' value='0'> читаю тексты</label><br>
+<label><input type='radio' name='q26' value='1'> смотрю картинки</label><br>
+<label><input type='radio' name='q26' value='2'> использую грамматические схемы</label><br>
+<label><input type='radio' name='q26' value='3'> таблицы времён</label><br>
+<label><input type='radio' name='q26' value='4'> графики прогресса</label><br>
+<label><input type='radio' name='q26' value='5'> ассоциативные образы</label><br>
+</div>
+<div class='q'><b>27. Как вы храните информацию?</b><br>
+<label><input type='radio' name='q27' value='0'> в текстах</label><br>
+<label><input type='radio' name='q27' value='1'> в фотографиях</label><br>
+<label><input type='radio' name='q27' value='2'> в схемах</label><br>
+<label><input type='radio' name='q27' value='3'> в таблицах</label><br>
+<label><input type='radio' name='q27' value='4'> в графиках</label><br>
+<label><input type='radio' name='q27' value='5'> в образах</label><br>
+</div>
+<div class='q'><b>28. В сложной статье вам что помогает?</b><br>
+<label><input type='radio' name='q28' value='0'> подробный текст</label><br>
+<label><input type='radio' name='q28' value='1'> иллюстрации</label><br>
+<label><input type='radio' name='q28' value='2'> схемы</label><br>
+<label><input type='radio' name='q28' value='3'> таблицы</label><br>
+<label><input type='radio' name='q28' value='4'> графики</label><br>
+<label><input type='radio' name='q28' value='5'> примеры-образы</label><br>
+</div>
+<div class='q'><b>29. В школе вам легче было…</b><br>
+<label><input type='radio' name='q29' value='0'> писать</label><br>
+<label><input type='radio' name='q29' value='1'> рисовать</label><br>
+<label><input type='radio' name='q29' value='2'> чертить</label><br>
+<label><input type='radio' name='q29' value='3'> работать с таблицами</label><br>
+<label><input type='radio' name='q29' value='4'> читать графики</label><br>
+<label><input type='radio' name='q29' value='5'> понимать образы</label><br>
+</div>
+<div class='q'><b>30. В науке вам важно…</b><br>
+<label><input type='radio' name='q30' value='0'> текст</label><br>
+<label><input type='radio' name='q30' value='1'> картинка</label><br>
+<label><input type='radio' name='q30' value='2'> схема</label><br>
+<label><input type='radio' name='q30' value='3'> таблица</label><br>
+<label><input type='radio' name='q30' value='4'> график</label><br>
+<label><input type='radio' name='q30' value='5'> образ</label><br>
+</div>
+<div class='q'><b>31. В презентации вас интересует…</b><br>
+<label><input type='radio' name='q31' value='0'> текст</label><br>
+<label><input type='radio' name='q31' value='1'> визуальный ряд</label><br>
+<label><input type='radio' name='q31' value='2'> структурная схема</label><br>
+<label><input type='radio' name='q31' value='3'> таблица</label><br>
+<label><input type='radio' name='q31' value='4'> диаграмма</label><br>
+<label><input type='radio' name='q31' value='5'> образная подача</label><br>
+</div>
+<div class='q'><b>32. В обучении вам помогает…</b><br>
+<label><input type='radio' name='q32' value='0'> текст</label><br>
+<label><input type='radio' name='q32' value='1'> иллюстрация</label><br>
+<label><input type='radio' name='q32' value='2'> схема</label><br>
+<label><input type='radio' name='q32' value='3'> таблица</label><br>
+<label><input type='radio' name='q32' value='4'> график</label><br>
+<label><input type='radio' name='q32' value='5'> образ</label><br>
+</div>
+<div class='q'><b>33. При решении задачи вы…</b><br>
+<label><input type='radio' name='q33' value='0'> формулирую словами</label><br>
+<label><input type='radio' name='q33' value='1'> представляю сцену</label><br>
+<label><input type='radio' name='q33' value='2'> рисую схему</label><br>
+<label><input type='radio' name='q33' value='3'> создаю таблицу</label><br>
+<label><input type='radio' name='q33' value='4'> строю график</label><br>
+<label><input type='radio' name='q33' value='5'> ищу образ</label><br>
+</div>
+<div class='q'><b>34. При чтении вы больше цените…</b><br>
+<label><input type='radio' name='q34' value='0'> текст</label><br>
+<label><input type='radio' name='q34' value='1'> описания</label><br>
+<label><input type='radio' name='q34' value='2'> структуру</label><br>
+<label><input type='radio' name='q34' value='3'> таблицы фактов</label><br>
+<label><input type='radio' name='q34' value='4'> графики</label><br>
+<label><input type='radio' name='q34' value='5'> образы</label><br>
+</div>
+<div class='q'><b>35. В программировании вам важно…</b><br>
+<label><input type='radio' name='q35' value='0'> комментарии/текст</label><br>
+<label><input type='radio' name='q35' value='1'> визуальное представление</label><br>
+<label><input type='radio' name='q35' value='2'> архитектурная схема</label><br>
+<label><input type='radio' name='q35' value='3'> таблица данных</label><br>
+<label><input type='radio' name='q35' value='4'> граф зависимости</label><br>
+<label><input type='radio' name='q35' value='5'> образ модели</label><br>
+</div>
+<div class='q'><b>36. Как вы изучаете чужой проект?</b><br>
+<label><input type='radio' name='q36' value='0'> читаю текст</label><br>
+<label><input type='radio' name='q36' value='1'> смотрю UI</label><br>
+<label><input type='radio' name='q36' value='2'> изучаю схему компонентов</label><br>
+<label><input type='radio' name='q36' value='3'> смотрю таблицы</label><br>
+<label><input type='radio' name='q36' value='4'> анализирую графики</label><br>
+<label><input type='radio' name='q36' value='5'> формирую образ системы</label><br>
+</div>
+<div class='q'><b>37. В сложной ситуации вы ищете…</b><br>
+<label><input type='radio' name='q37' value='0'> смысл</label><br>
+<label><input type='radio' name='q37' value='1'> образ</label><br>
+<label><input type='radio' name='q37' value='2'> сценарий</label><br>
+<label><input type='radio' name='q37' value='3'> метафору</label><br>
+<label><input type='radio' name='q37' value='4'> эвристику</label><br>
+<label><input type='radio' name='q37' value='5'> видение</label><br>
+</div>
+<div class='q'><b>38. Как вы понимаете человека?</b><br>
+<label><input type='radio' name='q38' value='0'> через его смысл</label><br>
+<label><input type='radio' name='q38' value='1'> через образ</label><br>
+<label><input type='radio' name='q38' value='2'> через сценарий жизни</label><br>
+<label><input type='radio' name='q38' value='3'> через метафоры</label><br>
+<label><input type='radio' name='q38' value='4'> через хитрые ходы</label><br>
+<label><input type='radio' name='q38' value='5'> через мировоззрение</label><br>
+</div>
+<div class='q'><b>39. Что для вас важно в искусстве?</b><br>
+<label><input type='radio' name='q39' value='0'> смысл</label><br>
+<label><input type='radio' name='q39' value='1'> образ</label><br>
+<label><input type='radio' name='q39' value='2'> сюжет</label><br>
+<label><input type='radio' name='q39' value='3'> метафора</label><br>
+<label><input type='radio' name='q39' value='4'> идея</label><br>
+<label><input type='radio' name='q39' value='5'> видение автора</label><br>
+</div>
+<div class='q'><b>40. В политике вы замечаете…</b><br>
+<label><input type='radio' name='q40' value='0'> смысл позиций</label><br>
+<label><input type='radio' name='q40' value='1'> образы лидеров</label><br>
+<label><input type='radio' name='q40' value='2'> сценарии событий</label><br>
+<label><input type='radio' name='q40' value='3'> метафоры</label><br>
+<label><input type='radio' name='q40' value='4'> хитрости штабов</label><br>
+<label><input type='radio' name='q40' value='5'> видение будущего</label><br>
+</div>
+<div class='q'><b>41. В конфликте ищете…</b><br>
+<label><input type='radio' name='q41' value='0'> смысл конфликта</label><br>
+<label><input type='radio' name='q41' value='1'> образ ситуации</label><br>
+<label><input type='radio' name='q41' value='2'> сценарий развития</label><br>
+<label><input type='radio' name='q41' value='3'> ключевую метафору</label><br>
+<label><input type='radio' name='q41' value='4'> тактические ходы</label><br>
+<label><input type='radio' name='q41' value='5'> общую картину</label><br>
+</div>
+<div class='q'><b>42. В истории вас интересует…</b><br>
+<label><input type='radio' name='q42' value='0'> смысл эпох</label><br>
+<label><input type='radio' name='q42' value='1'> образы</label><br>
+<label><input type='radio' name='q42' value='2'> сценарии</label><br>
+<label><input type='radio' name='q42' value='3'> метафоры</label><br>
+<label><input type='radio' name='q42' value='4'> уроки (эвристики)</label><br>
+<label><input type='radio' name='q42' value='5'> цивилизационное видение</label><br>
+</div>
+<div class='q'><b>43. В разговоре с другом вы слышите…</b><br>
+<label><input type='radio' name='q43' value='0'> смысл</label><br>
+<label><input type='radio' name='q43' value='1'> образ</label><br>
+<label><input type='radio' name='q43' value='2'> сценарий</label><br>
+<label><input type='radio' name='q43' value='3'> метафору</label><br>
+<label><input type='radio' name='q43' value='4'> эвристику</label><br>
+<label><input type='radio' name='q43' value='5'> видение</label><br>
+</div>
+<div class='q'><b>44. Как вы выбираете книгу?</b><br>
+<label><input type='radio' name='q44' value='0'> смысл</label><br>
+<label><input type='radio' name='q44' value='1'> образ</label><br>
+<label><input type='radio' name='q44' value='2'> сюжет</label><br>
+<label><input type='radio' name='q44' value='3'> метафоричность</label><br>
+<label><input type='radio' name='q44' value='4'> идеи</label><br>
+<label><input type='radio' name='q44' value='5'> мировоззрение автора</label><br>
+</div>
+<div class='q'><b>45. В работе вы цените…</b><br>
+<label><input type='radio' name='q45' value='0'> смысл</label><br>
+<label><input type='radio' name='q45' value='1'> визуальный образ</label><br>
+<label><input type='radio' name='q45' value='2'> сценарий</label><br>
+<label><input type='radio' name='q45' value='3'> метафору</label><br>
+<label><input type='radio' name='q45' value='4'> хитрые приёмы</label><br>
+<label><input type='radio' name='q45' value='5'> системное видение</label><br>
+</div>
+<div class='q'><b>46. В проекте вам важно…</b><br>
+<label><input type='radio' name='q46' value='0'> смысл цели</label><br>
+<label><input type='radio' name='q46' value='1'> образ результата</label><br>
+<label><input type='radio' name='q46' value='2'> сценарий реализации</label><br>
+<label><input type='radio' name='q46' value='3'> метафора проекта</label><br>
+<label><input type='radio' name='q46' value='4'> трюки</label><br>
+<label><input type='radio' name='q46' value='5'> видение</label><br>
+</div>
+<div class='q'><b>47. При планировании жизни вы думаете…</b><br>
+<label><input type='radio' name='q47' value='0'> о смысле</label><br>
+<label><input type='radio' name='q47' value='1'> в образах</label><br>
+<label><input type='radio' name='q47' value='2'> в сценариях</label><br>
+<label><input type='radio' name='q47' value='3'> через метафоры</label><br>
+<label><input type='radio' name='q47' value='4'> через эвристики</label><br>
+<label><input type='radio' name='q47' value='5'> через видение</label><br>
+</div>
+<div class='q'><b>48. В новостях вы видите…</b><br>
+<label><input type='radio' name='q48' value='0'> смысл событий</label><br>
+<label><input type='radio' name='q48' value='1'> образ</label><br>
+<label><input type='radio' name='q48' value='2'> сценарий</label><br>
+<label><input type='radio' name='q48' value='3'> метафору</label><br>
+<label><input type='radio' name='q48' value='4'> трюк</label><br>
+<label><input type='radio' name='q48' value='5'> мировую картину</label><br>
+</div>
+<div class='q'><b>49. При обучении других вы делаете акцент на…</b><br>
+<label><input type='radio' name='q49' value='0'> смысле</label><br>
+<label><input type='radio' name='q49' value='1'> образах</label><br>
+<label><input type='radio' name='q49' value='2'> сценариях</label><br>
+<label><input type='radio' name='q49' value='3'> метафорах</label><br>
+<label><input type='radio' name='q49' value='4'> эвристиках</label><br>
+<label><input type='radio' name='q49' value='5'> общем видении</label><br>
+</div>
+<div class='q'><b>50. Что вам важнее при принятии решения?</b><br>
+<label><input type='radio' name='q50' value='0'> смысл</label><br>
+<label><input type='radio' name='q50' value='1'> образ</label><br>
+<label><input type='radio' name='q50' value='2'> сценарий</label><br>
+<label><input type='radio' name='q50' value='3'> метафора</label><br>
+<label><input type='radio' name='q50' value='4'> хитрый ход</label><br>
+<label><input type='radio' name='q50' value='5'> видение ситуации</label><br>
+</div>
+</form>
+<button type='button' onclick='computeResults()'>Показать результат</button>
+<div id='results'></div>
+</body></html>

@@ -1,0 +1,227 @@
+<!DOCTYPE html><html><head><meta charset='UTF-8'>
+<title>Малый тест кодировок</title>
+<style>
+body{font-family:sans-serif;max-width:900px;margin:auto;padding:20px;line-height:1.4;}
+.q{margin-bottom:20px;padding:12px;border:1px solid #ccc;border-radius:8px;}
+h1{margin-bottom:10px;}
+.desc{color:#555;margin-bottom:20px;}
+button{padding:10px 20px;font-size:16px;margin-top:10px;cursor:pointer;}
+.result{margin-top:20px;padding:12px;border-radius:8px;background:#f5f5f5;}
+table{border-collapse:collapse;margin-top:10px;}
+th,td{border:1px solid #ccc;padding:4px 8px;text-align:left;}
+.small{font-size:0.9em;color:#555;}
+</style>
+<script>
+const MODE = 'small';
+const line1Labels = ["слух", "зрение", "тактильность", "обоняние", "вкус", "общее чувство"];
+const line2Labels = ["текст", "картинка", "схема", "таблица", "график", "образ"];
+const line3Labels = ["смысл", "образ", "сценарий", "метафора", "эвристика", "видение"];
+const totalQ = 15;
+
+function computeResults(){
+  const form = document.getElementById('testForm');
+  const answers = {};
+  for(let i=1;i<=totalQ;i++){
+    const name = 'q'+i;
+    const checked = form.querySelector('input[name="'+name+'"]:checked');
+    if(!checked){
+      alert("Пожалуйста, ответьте на все вопросы. Не отвечен вопрос № "+i);
+      return;
+    }
+    const idx = parseInt(checked.value); // 0..5
+    answers[i] = idx;
+  }
+  // scores
+  let s1 = [0,0,0,0,0,0];
+  let s2 = [0,0,0,0,0,0];
+  let s3 = [0,0,0,0,0,0];
+  for(let i=1;i<=totalQ;i++){
+    const idx = answers[i];
+    if(i>=1 && i<=6 && MODE==='small'){ // small test: Q1-6 line1
+      s1[idx]++;
+    } else if(i>=7 && i<=12 && MODE==='small'){ // line2
+      s2[idx]++;
+    } else if(i>=13 && i<=15 && MODE==='small'){ // line3
+      s3[idx]++;
+    } else if(MODE==='big'){
+      if(i>=1 && i<=18){ s1[idx]++; }
+      else if(i>=19 && i<=36){ s2[idx]++; }
+      else if(i>=37 && i<=50){ s3[idx]++; }
+    }
+  }
+  const resDiv = document.getElementById('results');
+  resDiv.innerHTML = '';
+  if(MODE==='small'){
+    function topTwo(arr, labels){
+      let pairs = arr.map((v,i)=>({i,v}));
+      pairs.sort((a,b)=>b.v-a.v);
+      let t1 = pairs[0];
+      let t2 = pairs[1];
+      return {
+        text1: labels[t1.i] + " ("+t1.v+" балл(ов))",
+        text2: labels[t2.i] + " ("+t2.v+" балл(ов))"
+      };
+    }
+    let t1 = topTwo(s1, line1Labels);
+    let t2 = topTwo(s2, line2Labels);
+    let t3 = topTwo(s3, line3Labels);
+    let html = "<div class='result'><h2>Результаты малого теста</h2>";
+    html += "<p><b>Линия 1 (органы чувств).</b><br> Любимая: "+t1.text1+"<br> Вторая любимая: "+t1.text2+"</p>";
+    html += "<p><b>Линия 2 (внутренние формы).</b><br> Любимая: "+t2.text1+"<br> Вторая любимая: "+t2.text2+"</p>";
+    html += "<p><b>Линия 3 (культурные блоки).</b><br> Любимая: "+t3.text1+"<br> Вторая любимая: "+t3.text2+"</p>";
+    html += "<p class='small'>Это черновой вариант интерпретации. Для точной карты личности нужен большой тест.</p>";
+    html += "</div>";
+    resDiv.innerHTML = html;
+  } else {
+    function tableFor(arr, labels, title, total){
+      let rows = "<h3>"+title+"</h3><table><tr><th>Кодировка</th><th>Баллы</th><th>%</th></tr>";
+      for(let i=0;i<6;i++){
+        let val = arr[i];
+        let pct = total>0 ? Math.round(val*1000/total)/10 : 0;
+        rows += "<tr><td>"+labels[i]+"</td><td>"+val+"</td><td>"+pct+"%</td></tr>";
+      }
+      rows += "</table>";
+      return rows;
+    }
+    let total1 = 18;
+    let total2 = 18;
+    let total3 = 14;
+    let html = "<div class='result'><h2>Результаты большого теста</h2>";
+    html += tableFor(s1, line1Labels, "Линия 1 — органы чувств", total1);
+    html += tableFor(s2, line2Labels, "Линия 2 — внутренние формы (память)", total2);
+    html += tableFor(s3, line3Labels, "Линия 3 — культурные блоки", total3);
+    html += "<p class='small'>Проценты рассчитаны по числу вопросов каждой линии: 18, 18 и 14.</p>";
+    html += "</div>";
+    resDiv.innerHTML = html;
+  }
+}
+
+</script>
+</head><body>
+<h1>Малый тест кодировок</h1>
+<p class='desc'>Отвечайте интуитивно. В каждом вопросе выберите один вариант. В конце вы увидите, какие кодировки вам ближе всего на трёх линиях.</p>
+<form id='testForm'>
+<div class='q'><b>1. Что вы замечаете первым, входя в новое помещение?</b><br>
+<label><input type='radio' name='q1' value='0'> звук</label><br>
+<label><input type='radio' name='q1' value='1'> свет / цвета</label><br>
+<label><input type='radio' name='q1' value='2'> запах</label><br>
+<label><input type='radio' name='q1' value='3'> ощущение рукой (температура/фактура)</label><br>
+<label><input type='radio' name='q1' value='4'> вкус</label><br>
+<label><input type='radio' name='q1' value='5'> общее впечатление</label><br>
+</div>
+<div class='q'><b>2. Как вы определяете, что техника работает плохо?</b><br>
+<label><input type='radio' name='q2' value='0'> звук</label><br>
+<label><input type='radio' name='q2' value='1'> внешний вид</label><br>
+<label><input type='radio' name='q2' value='2'> вибрация рукой</label><br>
+<label><input type='radio' name='q2' value='3'> запах</label><br>
+<label><input type='radio' name='q2' value='4'> вкус</label><br>
+<label><input type='radio' name='q2' value='5'> интуиция</label><br>
+</div>
+<div class='q'><b>3. Как вы ориентируетесь в незнакомом месте?</b><br>
+<label><input type='radio' name='q3' value='0'> по звукам</label><br>
+<label><input type='radio' name='q3' value='1'> по визуальным объектам</label><br>
+<label><input type='radio' name='q3' value='2'> по тактильным ощущениям</label><br>
+<label><input type='radio' name='q3' value='3'> по запахам</label><br>
+<label><input type='radio' name='q3' value='4'> по вкусу</label><br>
+<label><input type='radio' name='q3' value='5'> по интуиции</label><br>
+</div>
+<div class='q'><b>4. Что вам важнее в общении?</b><br>
+<label><input type='radio' name='q4' value='0'> голос</label><br>
+<label><input type='radio' name='q4' value='1'> выражение лица</label><br>
+<label><input type='radio' name='q4' value='2'> жесты / рукопожатие</label><br>
+<label><input type='radio' name='q4' value='3'> запах</label><br>
+<label><input type='radio' name='q4' value='4'> вкус (кофе/чай)</label><br>
+<label><input type='radio' name='q4' value='5'> общее ощущение</label><br>
+</div>
+<div class='q'><b>5. Что вы быстрее замечаете в ресторане?</b><br>
+<label><input type='radio' name='q5' value='0'> шум</label><br>
+<label><input type='radio' name='q5' value='1'> интерьер (как выглядит пространство)</label><br>
+<label><input type='radio' name='q5' value='2'> удобство посадки — стул/стол (тактильно)</label><br>
+<label><input type='radio' name='q5' value='3'> запахи</label><br>
+<label><input type='radio' name='q5' value='4'> вкус еды</label><br>
+<label><input type='radio' name='q5' value='5'> общая атмосфера</label><br>
+</div>
+<div class='q'><b>6. Когда вы выбираете вещь, вы решаете по…</b><br>
+<label><input type='radio' name='q6' value='0'> звуку</label><br>
+<label><input type='radio' name='q6' value='1'> внешнему виду</label><br>
+<label><input type='radio' name='q6' value='2'> ощущению рукой</label><br>
+<label><input type='radio' name='q6' value='3'> запаху</label><br>
+<label><input type='radio' name='q6' value='4'> вкусу</label><br>
+<label><input type='radio' name='q6' value='5'> интуиции</label><br>
+</div>
+<div class='q'><b>7. Что вам легче запомнить?</b><br>
+<label><input type='radio' name='q7' value='0'> текст</label><br>
+<label><input type='radio' name='q7' value='1'> картинку</label><br>
+<label><input type='radio' name='q7' value='2'> схему</label><br>
+<label><input type='radio' name='q7' value='3'> таблицу</label><br>
+<label><input type='radio' name='q7' value='4'> график</label><br>
+<label><input type='radio' name='q7' value='5'> художественный образ</label><br>
+</div>
+<div class='q'><b>8. Как вам проще понять новую идею?</b><br>
+<label><input type='radio' name='q8' value='0'> слова</label><br>
+<label><input type='radio' name='q8' value='1'> картинку</label><br>
+<label><input type='radio' name='q8' value='2'> схему</label><br>
+<label><input type='radio' name='q8' value='3'> таблицу</label><br>
+<label><input type='radio' name='q8' value='4'> диаграмму</label><br>
+<label><input type='radio' name='q8' value='5'> образ-метафору</label><br>
+</div>
+<div class='q'><b>9. Что вы делаете, если нужно удержать сложную мысль?</b><br>
+<label><input type='radio' name='q9' value='0'> формулирую текст</label><br>
+<label><input type='radio' name='q9' value='1'> представляю картинку</label><br>
+<label><input type='radio' name='q9' value='2'> рисую схему</label><br>
+<label><input type='radio' name='q9' value='3'> делаю таблицу</label><br>
+<label><input type='radio' name='q9' value='4'> строю график</label><br>
+<label><input type='radio' name='q9' value='5'> ищу образ</label><br>
+</div>
+<div class='q'><b>10. Как вы предпочитаете изучать инструкцию?</b><br>
+<label><input type='radio' name='q10' value='0'> текст</label><br>
+<label><input type='radio' name='q10' value='1'> картинки</label><br>
+<label><input type='radio' name='q10' value='2'> блок-схему</label><br>
+<label><input type='radio' name='q10' value='3'> таблицу</label><br>
+<label><input type='radio' name='q10' value='4'> диаграмму</label><br>
+<label><input type='radio' name='q10' value='5'> иллюстрацию</label><br>
+</div>
+<div class='q'><b>11. Как вы объясняете другим?</b><br>
+<label><input type='radio' name='q11' value='0'> словами</label><br>
+<label><input type='radio' name='q11' value='1'> рисунком</label><br>
+<label><input type='radio' name='q11' value='2'> схемой</label><br>
+<label><input type='radio' name='q11' value='3'> таблицей</label><br>
+<label><input type='radio' name='q11' value='4'> графиком</label><br>
+<label><input type='radio' name='q11' value='5'> метафорой</label><br>
+</div>
+<div class='q'><b>12. Что вам проще проанализировать?</b><br>
+<label><input type='radio' name='q12' value='0'> текст</label><br>
+<label><input type='radio' name='q12' value='1'> фото</label><br>
+<label><input type='radio' name='q12' value='2'> схему</label><br>
+<label><input type='radio' name='q12' value='3'> таблицу</label><br>
+<label><input type='radio' name='q12' value='4'> диаграмму</label><br>
+<label><input type='radio' name='q12' value='5'> художественный образ</label><br>
+</div>
+<div class='q'><b>13. Что вы ищете в сложной ситуации?</b><br>
+<label><input type='radio' name='q13' value='0'> смысл</label><br>
+<label><input type='radio' name='q13' value='1'> образ</label><br>
+<label><input type='radio' name='q13' value='2'> сценарий</label><br>
+<label><input type='radio' name='q13' value='3'> метафору</label><br>
+<label><input type='radio' name='q13' value='4'> эвристику</label><br>
+<label><input type='radio' name='q13' value='5'> видение</label><br>
+</div>
+<div class='q'><b>14. Как вы понимаете человека?</b><br>
+<label><input type='radio' name='q14' value='0'> через смысл</label><br>
+<label><input type='radio' name='q14' value='1'> через образ</label><br>
+<label><input type='radio' name='q14' value='2'> через сценарий</label><br>
+<label><input type='radio' name='q14' value='3'> через метафоры</label><br>
+<label><input type='radio' name='q14' value='4'> через хитрые ходы</label><br>
+<label><input type='radio' name='q14' value='5'> через мировоззрение</label><br>
+</div>
+<div class='q'><b>15. Как вы готовите выступление?</b><br>
+<label><input type='radio' name='q15' value='0'> ищу смысл</label><br>
+<label><input type='radio' name='q15' value='1'> создаю образ</label><br>
+<label><input type='radio' name='q15' value='2'> строю сценарий</label><br>
+<label><input type='radio' name='q15' value='3'> подбираю метафору</label><br>
+<label><input type='radio' name='q15' value='4'> добавляю эвристику</label><br>
+<label><input type='radio' name='q15' value='5'> формирую общее видение</label><br>
+</div>
+</form>
+<button type='button' onclick='computeResults()'>Показать результат</button>
+<div id='results'></div>
+</body></html>
